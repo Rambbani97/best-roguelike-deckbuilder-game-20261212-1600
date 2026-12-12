@@ -24,19 +24,19 @@ export function buildShotState(shotName) {
   const state = createNewRun(SHOT_SEED);
   enrichRunForShots(state);
   if (shotName === "map") {
-    // Mark a path visited and stand mid-map so reachable nodes glow.
-    let nodeId = null;
-    for (let row = 0; row < 5; row++) {
-      const rowNodes = state.map.rows[row];
-      const pick = rowNodes[Math.min(1, rowNodes.length - 1)];
-      pick.visited = true;
-      nodeId = pick.id;
-      const nextId = pick.next[0];
-      if (row < 4 && nextId) {
-        // continue along first edge for a coherent path
-      }
+    // Walk a coherent path along real edges so the traveled route highlights.
+    const byId = {};
+    for (const row of state.map.rows) for (const n of row) byId[n.id] = n;
+    let node = state.map.rows[0][Math.min(1, state.map.rows[0].length - 1)];
+    node.visited = true;
+    for (let step = 0; step < 5; step++) {
+      const nexts = node.next.map((id) => byId[id]).filter(Boolean);
+      if (!nexts.length) break;
+      nexts.sort((a, b) => Math.abs(a.x - 0.5) - Math.abs(b.x - 0.5));
+      node = nexts[0];
+      node.visited = true;
     }
-    state.currentNodeId = state.map.rows[4][Math.min(1, state.map.rows[4].length - 1)].id;
+    state.currentNodeId = node.id;
     state.screen = "map";
     return state;
   }
@@ -104,7 +104,7 @@ export function buildShotState(shotName) {
   combat.discardPile = state.deck.slice(6, 10);
   combat.floaters = [
     { id: "shot-1", targetUid: combat.enemies[0].uid, text: "-12", kind: "damage", bornAt: Date.now() },
-    { id: "shot-2", targetUid: "player", text: "🛡+5", kind: "block", bornAt: Date.now() },
+    { id: "shot-2", targetUid: "player", text: "Bark +5", kind: "block", bornAt: Date.now() },
   ];
   combat.targetedEnemyUid = combat.enemies[0].uid;
   combat.selectedHandIndex = 1;

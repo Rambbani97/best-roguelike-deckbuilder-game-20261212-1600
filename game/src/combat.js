@@ -98,7 +98,7 @@ function applyDamageToEnemy(state, enemy, rawDamage, sourceLabel) {
     const absorbed = Math.min(enemy.bark, remaining);
     enemy.bark -= absorbed;
     remaining -= absorbed;
-    if (absorbed > 0) addFloater(state, enemy.uid, "🛡" + absorbed, "block");
+    if (absorbed > 0) addFloater(state, enemy.uid, "Bark " + absorbed, "block");
   }
   if (remaining > 0) {
     enemy.hp -= remaining;
@@ -122,7 +122,7 @@ function applyDamageToPlayer(state, rawDamage) {
     const absorbed = Math.min(combat.playerBark, remaining);
     combat.playerBark -= absorbed;
     remaining -= absorbed;
-    if (absorbed > 0) addFloater(state, "player", "🛡" + absorbed, "block");
+    if (absorbed > 0) addFloater(state, "player", "Bark " + absorbed, "block");
   }
   if (remaining > 0) {
     state.playerHp -= remaining;
@@ -198,11 +198,11 @@ export function playCard(state, handIndex, targetUid) {
   if (stats.target === "enemy" && target) dealHits(target);
   else if (stats.target === "all") { for (const enemy of livingEnemies(state)) dealHits(enemy); }
   if (isAttack) combat.firstAttackUsed = true;
-  if (stats.block) { combat.playerBark += stats.block; addFloater(state, "player", "🛡+" + stats.block, "block"); sounds.block(); }
+  if (stats.block) { combat.playerBark += stats.block; addFloater(state, "player", "Bark +" + stats.block, "block"); sounds.block(); }
   if (stats.sap) { combat.sap += stats.sap; addFloater(state, "player", "Sap +" + stats.sap, "sap"); }
   if (stats.draw) drawCards(state, stats.draw);
   if (stats.fertilized) { combat.playerFertilized += stats.fertilized; addFloater(state, "player", "Fertilized +" + stats.fertilized, "status"); }
-  if (stats.heal) { state.playerHp = Math.min(state.playerMaxHp, state.playerHp + stats.heal); addFloater(state, "player", "❤+" + stats.heal, "heal"); }
+  if (stats.heal) { state.playerHp = Math.min(state.playerMaxHp, state.playerHp + stats.heal); addFloater(state, "player", "+" + stats.heal + " HP", "heal"); }
   if (stats.kind === "power" && stats.power) {
     const amount = stats.powerAmount || (stats.power === "greenhouse" ? 4 : stats.power === "sunlamp" ? 2 : 2);
     combat.powers.push({ powerId: stats.power, amount, name: stats.name });
@@ -234,7 +234,7 @@ function executeEnemyIntent(state, enemy) {
     }
   } else if (intent.kind === "defend") {
     enemy.bark += intent.amount;
-    addFloater(state, enemy.uid, "🛡+" + intent.amount, "block");
+    addFloater(state, enemy.uid, "Bark +" + intent.amount, "block");
   } else if (intent.kind === "buff") {
     enemy.fertilized += intent.amount;
     addFloater(state, enemy.uid, "Fertilized +" + intent.amount, "status");
@@ -259,7 +259,7 @@ export function endPlayerTurn(state) {
   for (const power of combat.powers) {
     if (power.powerId === "deeproots") {
       state.playerHp = Math.min(state.playerMaxHp, state.playerHp + power.amount);
-      addFloater(state, "player", "❤+" + power.amount, "heal");
+      addFloater(state, "player", "+" + power.amount + " HP", "heal");
     }
   }
   // Rust ticks at start of enemy phase.

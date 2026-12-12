@@ -41,6 +41,7 @@ function render() {
 }
 function positionFloaters() {
   const floaters = root.querySelectorAll(".floater");
+  const seenPerTarget = {};
   floaters.forEach((el) => {
     const targetUid = el.getAttribute("data-target");
     let anchor = null;
@@ -49,10 +50,14 @@ function positionFloaters() {
     if (!anchor) return;
     const arena = root.querySelector(".combat-arena");
     if (!arena) return;
-    const aRect = anchor.getBoundingClientRect();
+    const art = anchor.querySelector(".enemy-art, .player-art") || anchor;
+    const aRect = art.getBoundingClientRect();
     const arenaRect = arena.getBoundingClientRect();
-    el.style.left = (aRect.left - arenaRect.left + aRect.width / 2 - 30) + "px";
-    el.style.top = (aRect.top - arenaRect.top + 86) + "px";
+    const stackIndex = seenPerTarget[targetUid] || 0;
+    seenPerTarget[targetUid] = stackIndex + 1;
+    // Upper-right of the sprite, clear of the face; stack repeats downward.
+    el.style.left = (aRect.right - arenaRect.left - 58) + "px";
+    el.style.top = (aRect.top - arenaRect.top + 10 + stackIndex * 34) + "px";
   });
 }
 function enterNode(nodeId) {

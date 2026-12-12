@@ -1,14 +1,15 @@
 // Non-combat screens for Orchard of Iron: title, reward, rest, shop, treasure, event, endings.
 import { GAME_TITLE, GAME_SUBTITLE } from "./config.js";
 import { CARD_BY_ID, RELIC_BY_ID, cardDisplayName, rollRewardCards } from "./cards.js";
-import { hudHtml, cardHtml, playerSvg } from "./render.js";
+import { hudHtml, cardHtml, playerSvg, relicIconSvg, arenaBackdropSvg } from "./render.js";
 import { currentFloorNumber } from "./state.js";
 function escapeHtml(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 export function titleHtml(state) {
-  return `<div class="screen title-screen">
-    <div class="title-art">${playerSvg(170)}</div>
+  return `<div class="screen title-screen has-backdrop">
+    <div class="screen-backdrop">${arenaBackdropSvg()}</div>
+    <div class="title-art">${playerSvg(180)}</div>
     <h1 class="game-title">${escapeHtml(GAME_TITLE)}</h1>
     <p class="game-subtitle">${escapeHtml(GAME_SUBTITLE)}</p>
     <div class="how-to">
@@ -26,11 +27,12 @@ export function rewardHtml(state) {
   if (!reward) return `<div class="screen"><p>No reward pending.</p></div>`;
   const cards = reward.cards.map((instance, index) => cardHtml(state, instance, index, { large: true, dataAction: "take-reward", hideHotkey: true, affordable: true })).join("");
   const relic = reward.relicId ? RELIC_BY_ID[reward.relicId] : null;
-  return `<div class="screen reward-screen">
+  return `<div class="screen reward-screen has-backdrop">
+    <div class="screen-backdrop">${arenaBackdropSvg()}</div>
     ${hudHtml(state)}
     <h2 class="screen-title">Victory! Choose a reward</h2>
     <p class="screen-subtitle">+${reward.seedsGained} Seeds collected. Pick 1 card to add to your deck (${state.deck.length} cards), or skip.</p>
-    ${relic ? `<div class="relic-banner"><span class="relic-banner-icon">${relic.icon}</span><span><strong>New relic: ${escapeHtml(relic.name)}</strong> — ${escapeHtml(relic.text)}</span></div>` : ""}
+    ${relic ? `<div class="relic-banner"><span class="relic-banner-icon">${relicIconSvg(relic.id, 44)}</span><span><strong>New relic: ${escapeHtml(relic.name)}</strong> — ${escapeHtml(relic.text)}</span></div>` : ""}
     <div class="reward-cards">${cards}</div>
     <button class="big-button secondary" data-action="skip-reward">Skip card</button>
   </div>`;
@@ -43,10 +45,10 @@ export function restHtml(state) {
   }).join("");
   return `<div class="screen rest-screen">
     ${hudHtml(state)}
-    <h2 class="screen-title">🔥 Rest beneath the iron boughs</h2>
+    <h2 class="screen-title">Rest beneath the iron boughs</h2>
     <p class="screen-subtitle">HP ${state.playerHp}/${state.playerMaxHp}. Choose one:</p>
     <div class="choice-row">
-      <button class="big-button" data-action="rest-heal">❤ Rest — heal ${healAmount} HP</button>
+      <button class="big-button" data-action="rest-heal">Rest — heal ${healAmount} HP</button>
     </div>
     <h3 class="section-heading">…or graft (upgrade) one card:</h3>
     <div class="upgrade-list">${upgradeOptions || "<p>Every card is already upgraded.</p>"}</div>
@@ -71,7 +73,7 @@ export function shopHtml(state) {
   const removeOptions = state.deck.map((instance, index) => `<button class="list-button" data-action="shop-remove" data-index="${index}" ${state.seeds >= stock.removePrice && !stock.removeUsed ? "" : "disabled"}>Remove ${escapeHtml(cardDisplayName(instance))} (${stock.removePrice} Seeds)</button>`).join("");
   return `<div class="screen shop-screen">
     ${hudHtml(state)}
-    <h2 class="screen-title">🛒 The Seed Merchant</h2>
+    <h2 class="screen-title">The Seed Merchant</h2>
     <p class="screen-subtitle">You have ${state.seeds} Seeds. Deck: ${state.deck.length} cards.</p>
     <div class="reward-cards">${cards}</div>
     <h3 class="section-heading">Thin your deck (remove one card):</h3>
@@ -83,8 +85,8 @@ export function treasureHtml(state) {
   const relic = state.pendingRelic ? RELIC_BY_ID[state.pendingRelic] : null;
   return `<div class="screen treasure-screen">
     ${hudHtml(state)}
-    <h2 class="screen-title">🎁 Treasure in the hollow trunk</h2>
-    ${relic ? `<div class="relic-banner big"><span class="relic-banner-icon">${relic.icon}</span><span><strong>${escapeHtml(relic.name)}</strong><br/>${escapeHtml(relic.text)}</span></div>` : `<p>You found 60 Seeds instead.</p>`}
+    <h2 class="screen-title">Treasure in the hollow trunk</h2>
+    ${relic ? `<div class="relic-banner big"><span class="relic-banner-icon">${relicIconSvg(relic.id, 44)}</span><span><strong>${escapeHtml(relic.name)}</strong><br/>${escapeHtml(relic.text)}</span></div>` : `<p>You found 60 Seeds instead.</p>`}
     <button class="big-button" data-action="take-treasure">Take it → Map</button>
   </div>`;
 }
@@ -126,7 +128,7 @@ export function eventHtml(state) {
   const choices = event.choices.map((choice, index) => `<button class="big-button choice-button" data-action="event-choice" data-index="${index}">${escapeHtml(choice.label)}</button>`).join("");
   return `<div class="screen event-screen">
     ${hudHtml(state)}
-    <h2 class="screen-title">❓ ${escapeHtml(event.title)}</h2>
+    <h2 class="screen-title">${escapeHtml(event.title)}</h2>
     <p class="event-text">${escapeHtml(event.text)}</p>
     ${state.message ? `<p class="event-result">${escapeHtml(state.message)}</p>` : ""}
     <div class="choice-column">${choices}</div>
@@ -134,7 +136,7 @@ export function eventHtml(state) {
 }
 function runSummaryHtml(state, won) {
   const deckList = state.deck.map((instance) => `<span class="deck-chip">${escapeHtml(cardDisplayName(instance))}</span>`).join("");
-  const relicList = state.relics.map((id) => RELIC_BY_ID[id] ? RELIC_BY_ID[id].icon + " " + escapeHtml(RELIC_BY_ID[id].name) : id).join(", ") || "none";
+  const relicList = state.relics.map((id) => RELIC_BY_ID[id] ? escapeHtml(RELIC_BY_ID[id].name) : id).join(", ") || "none";
   return `<div class="run-summary">
     <div class="summary-grid">
       <div><span class="summary-label">Floors cleared</span><span class="summary-value">${state.floorsCleared}</span></div>
@@ -150,7 +152,7 @@ function runSummaryHtml(state, won) {
 }
 export function victoryHtml(state) {
   return `<div class="screen end-screen victory-screen">
-    <h1 class="end-title">🏆 THE ORCHARD BLOOMS AGAIN</h1>
+    <h1 class="end-title">THE ORCHARD BLOOMS AGAIN</h1>
     <p class="screen-subtitle">The Heartwood Engine falls silent. New green shoots push through the gears.</p>
     ${runSummaryHtml(state, true)}
     <button class="big-button" data-action="new-run">▶ NEW RUN</button>
@@ -158,7 +160,7 @@ export function victoryHtml(state) {
 }
 export function defeatHtml(state) {
   return `<div class="screen end-screen defeat-screen">
-    <h1 class="end-title">🍂 THE GARDENER FALLS</h1>
+    <h1 class="end-title">THE GARDENER FALLS</h1>
     <p class="screen-subtitle">The machine orchard reclaims another knight. The seeds remember you.</p>
     ${runSummaryHtml(state, false)}
     <button class="big-button" data-action="new-run">▶ NEW RUN</button>

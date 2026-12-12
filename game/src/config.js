@@ -25,10 +25,16 @@ export const PALETTE = {
   skyBottom: "#1c2a16",
 };
 export const RARITY_COLORS = {
-  common: "#9db98a",
-  uncommon: "#5ec8d8",
-  rare: "#f2c96b",
-  starter: "#b9a888",
+  common: "#b07a45",
+  uncommon: "#2fa8c0",
+  rare: "#e8b73a",
+  starter: "#a08c5f",
+};
+export const RARITY_TINTS = {
+  common: "#f3e3c8",
+  uncommon: "#d7f0f5",
+  rare: "#fbeec2",
+  starter: "#ece2cc",
 };
 export const NODE_LABELS = {
   battle: "Battle",

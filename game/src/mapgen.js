@@ -25,12 +25,15 @@ export function generateRunMap(rng) {
         else if (roll < 0.89) type = "treasure";
         else type = "event";
       }
+      // Column slots spread nodes across the map width for every row size,
+      // so 2-node rows sit mid-map instead of hugging the edges.
+      const slots = count === 1 ? [0.5] : count === 2 ? [0.32, 0.68] : count === 3 ? [0.18, 0.5, 0.82] : [0.12, 0.38, 0.62, 0.88];
       nodes.push({
         id: "r" + row + "c" + col,
         row,
         col,
         type,
-        x: count === 1 ? 0.5 : 0.12 + (0.76 * col) / (count - 1) + (rng.nextFloat() - 0.5) * 0.04,
+        x: slots[col] + (rng.nextFloat() - 0.5) * 0.03,
         y: row / (totalRows - 1),
         next: [],
         visited: false,
