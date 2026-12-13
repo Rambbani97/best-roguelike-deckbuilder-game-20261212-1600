@@ -55,11 +55,12 @@ function positionFloaters() {
     const arenaRect = arena.getBoundingClientRect();
     const stackIndex = seenPerTarget[targetUid] || 0;
     seenPerTarget[targetUid] = stackIndex + 1;
-    // Upper-right of an enemy sprite, clear of the face; player floaters go
-    // to the sprite's left so they never cover the raised shears. Stack
-    // repeats downward.
-    el.style.left = (targetUid === "player" ? aRect.left - arenaRect.left + 12 : aRect.right - arenaRect.left - 58) + "px";
-    el.style.top = (aRect.top - arenaRect.top + 10 + stackIndex * 34) + "px";
+    // Upper-right of an enemy sprite, clear of the face; player floaters sit
+    // left of the sprite below the turn indicator, and boss floaters drop
+    // below the Phase II banner. Stack repeats downward.
+    const isBossAnchor = anchor.classList && anchor.classList.contains("enemy-boss");
+    el.style.left = (targetUid === "player" ? aRect.left - arenaRect.left + 198 : aRect.right - arenaRect.left - 58) + "px";
+    el.style.top = (aRect.top - arenaRect.top + (targetUid === "player" ? 84 : isBossAnchor ? 104 : 12) + stackIndex * 34) + "px";
   });
 }
 function enterNode(nodeId) {

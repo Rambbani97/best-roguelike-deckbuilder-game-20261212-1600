@@ -41,6 +41,7 @@ export function startCombat(state, nodeType) {
     selectedHandIndex: -1,
     targetedEnemyUid: enemies[0] ? enemies[0].uid : null,
     floaters: [],
+    phaseBanner: null,
     log: [],
     phase: "player",
     victory: false,
@@ -89,6 +90,23 @@ function beginPlayerTurn(state, isFirstTurn) {
 function addFloater(state, targetUid, text, kind) {
   state.combat.floaters.push({ id: Math.random().toString(36).slice(2), targetUid, text, kind: kind || "damage", bornAt: Date.now() });
 }
+// Boss Phase II: at or below half HP the Heartwood Engine cracks open once,
+// gains Bark and Fertilized, and switches to its Phase II intent pattern.
+export function checkBossPhaseTransition(state, enemy) {
+  const def = ENEMY_DEFS[enemy.defId];
+  if (!def || def.tier !== "boss" || !enemy.alive || enemy.phase2Triggered) return false;
+  if (enemy.hp > enemy.maxHp / 2) return false;
+  enemy.phase = 2;
+  enemy.phase2Triggered = true;
+  enemy.patternIndex = 0;
+  enemy.bark += 8;
+  enemy.fertilized += 2;
+  advanceIntent(enemy);
+  state.combat.phaseBanner = "PHASE II";
+  addFloater(state, enemy.uid, "PHASE II!", "kill");
+  sounds.phaseShift();
+  return true;
+}
 function applyDamageToEnemy(state, enemy, rawDamage, sourceLabel) {
   const combat = state.combat;
   let damage = rawDamage;
@@ -110,6 +128,8 @@ function applyDamageToEnemy(state, enemy, rawDamage, sourceLabel) {
     enemy.hp = 0;
     enemy.alive = false;
     addFloater(state, enemy.uid, "PRUNED!", "kill");
+  } else {
+    checkBossPhaseTransition(state, enemy);
   }
   return damage;
 }
@@ -269,6 +289,7 @@ export function endPlayerTurn(state) {
       addFloater(state, enemy.uid, "Rust -" + enemy.rust, "damage");
       enemy.rust = Math.max(0, enemy.rust - 1);
       if (enemy.hp <= 0) { enemy.hp = 0; enemy.alive = false; addFloater(state, enemy.uid, "PRUNED!", "kill"); }
+      else checkBossPhaseTransition(state, enemy);
     }
   }
   if (checkCombatEnd(state)) { finishCombatVictory(state); return { ok: true }; }

@@ -27,19 +27,59 @@ function nodeGlyph(type) {
 function legendIconSvg(type) {
   return `<svg class="legend-icon-svg" width="22" height="22" viewBox="-12 -12 24 24" aria-hidden="true">${nodeGlyph(type)}</svg>`;
 }
+// The planned route: from the current node, always step to the reachable
+// node closest in x, row by row, until the boss. Deterministic and drawn
+// as the gold numbered path so the road ahead reads at a glance.
+export function plannedRouteToBoss(map, currentNodeId) {
+  const route = [];
+  if (!currentNodeId) return route;
+  let node = findNodeById(map, currentNodeId);
+  const seen = new Set();
+  while (node && node.type !== "boss" && node.next.length && !seen.has(node.id)) {
+    seen.add(node.id);
+    const nexts = node.next.map((id) => findNodeById(map, id)).filter(Boolean);
+    if (!nexts.length) break;
+    nexts.sort((a, b) => Math.abs(a.x - node.x) - Math.abs(b.x - node.x));
+    node = nexts[0];
+    route.push(node);
+  }
+  return route;
+}
+export function routePayoffLabel(node) {
+  const payoffs = {
+    battle: "card + Seeds",
+    elite: "relic",
+    rest: "heal 30% / graft",
+    shop: "buy / thin deck",
+    treasure: "relic",
+    event: "choice",
+    boss: "WIN THE RUN",
+  };
+  return payoffs[node.type] || "";
+}
 export function mapHtml(state) {
   const map = state.map;
   const reachable = new Set(reachableNodeIds(map, state.currentNodeId));
-  const width = 1000;
-  const height = 508;
-  const padX = 72;
-  const padTop = 54;
-  const padBottom = 12;
+  const route = plannedRouteToBoss(map, state.currentNodeId);
+  const routeStepById = {};
+  route.forEach((node, i) => { routeStepById[node.id] = i + 1; });
+  const routeEdge = new Set();
+  let routeFrom = state.currentNodeId;
+  for (const node of route) {
+    routeEdge.add(routeFrom + ">" + node.id);
+    routeFrom = node.id;
+  }
+  const width = 1120;
+  const height = 504;
+  const padX = 84;
+  const padTop = 58;
   const totalRows = map.totalRows;
   // Row Y positions: extra gap below the boss row so the big boss node never
-  // touches the row beneath it; remaining rows share the rest evenly.
-  const bossGap = 50;
-  const restSpan = height - padTop - padBottom - bossGap;
+  // touches the row beneath it; the bottom row keeps a full node radius of
+  // clearance above the map's lower edge.
+  const bossGap = 52;
+  const bottomY = height - 24;
+  const restSpan = bottomY - (padTop + bossGap);
   const rowStep = restSpan / (totalRows - 2);
   function rowY(row) {
     if (row === totalRows - 1) return padTop;
@@ -67,9 +107,10 @@ export function mapHtml(state) {
         if (!target) continue;
         const to = nodeXY(target);
         const isActivePath = node.id === state.currentNodeId && reachable.has(nextId);
+        const isRoute = routeEdge.has(node.id + ">" + nextId);
         const isTraveled = node.visited && target.visited;
-        const cls = isActivePath ? "map-line-active" : isTraveled ? "map-line-traveled" : "map-line";
-        const marker = isActivePath ? ` marker-end="url(#mapArrow)"` : "";
+        const cls = isRoute ? "map-line-route" : isActivePath ? "map-line-active" : isTraveled ? "map-line-traveled" : "map-line";
+        const marker = isRoute || isActivePath ? ` marker-end="url(#mapArrow)"` : "";
         lines += `<line x1="${from.x.toFixed(1)}" y1="${from.y.toFixed(1)}" x2="${to.x.toFixed(1)}" y2="${to.y.toFixed(1)}" class="${cls}"${marker}/>`;
       }
     }
@@ -80,13 +121,16 @@ export function mapHtml(state) {
       const pos = nodeXY(node);
       const isCurrent = node.id === state.currentNodeId;
       const isReachable = reachable.has(node.id);
-      const classes = ["map-node", "node-" + node.type, isCurrent ? "node-current" : "", isReachable ? "node-reachable" : "", node.visited && !isCurrent ? "node-visited" : ""].join(" ");
-      const radius = node.type === "boss" ? 28 : 18;
+      const classes = ["map-node", "node-" + node.type, isCurrent ? "node-current" : "", isReachable ? "node-reachable" : "", node.visited && !isCurrent ? "node-visited" : "", routeStepById[node.id] ? "node-on-route" : ""].join(" ");
+      const radius = node.type === "boss" ? 29 : 19;
       const action = isReachable ? ` data-action="choose-node" data-node="${node.id}"` : "";
-      const glyphScale = node.type === "boss" ? 1.85 : 1.45;
-      const youDir = pos.x > width - 150 ? -1 : 1;
+      const glyphScale = node.type === "boss" ? 1.9 : 1.55;
+      const youDir = pos.x > width - 170 ? -1 : 1;
       const youPin = isCurrent
-        ? `<g class="node-you-pill" transform="translate(${youDir * (radius + 40)},0)"><path d="M${-youDir * 33} -6 L${-youDir * 45} 0 L${-youDir * 33} 6 Z" class="node-you-bg"/><rect x="-33" y="-13" width="66" height="26" rx="13" class="node-you-bg"/><text class="node-you" text-anchor="middle" dy="5.5">YOU</text></g>`
+        ? `<g class="node-you-pill" transform="translate(${youDir * (radius + 46)},0)"><path d="M${-youDir * 38} -7 L${-youDir * 52} 0 L${-youDir * 38} 7 Z" class="node-you-bg"/><rect x="-38" y="-15" width="76" height="30" rx="15" class="node-you-bg"/><text class="node-you" text-anchor="middle" dy="6">YOU</text></g>`
+        : "";
+      const stepBadge = routeStepById[node.id]
+        ? `<g transform="translate(${radius - 2},${-radius + 2})"><circle r="11" class="node-step-bg"/><text class="node-step" text-anchor="middle" dy="4.5">${routeStepById[node.id]}</text></g>`
         : "";
       nodes += `<g class="${classes}"${action} transform="translate(${pos.x.toFixed(1)},${pos.y.toFixed(1)})">
         ${isReachable ? `<circle r="${radius + 13}" class="node-glow-outer"/><circle r="${radius + 7}" class="node-glow"/>` : ""}
@@ -94,19 +138,25 @@ export function mapHtml(state) {
         ${isCurrent ? `<circle r="${radius + 5}" class="node-current-ring"/>` : ""}
         <circle r="${radius}" class="node-circle"/>
         <g transform="scale(${glyphScale})">${nodeGlyph(node.type)}</g>
+        ${stepBadge}
         ${youPin}
         ${node.type === "boss" ? `<text class="node-boss-label" text-anchor="middle" dy="-${radius + 14}">THE HEARTWOOD ENGINE</text>` : ""}
       </g>`;
     }
   }
   const legend = Object.keys(NODE_NAMES).map((type) => `<span class="legend-item node-legend-${type}">${legendIconSvg(type)} ${NODE_NAMES[type]}</span>`).join("");
+  const routeChips = route.map((node, i) => `<span class="route-chip route-chip-${node.type}"><span class="route-step">${i + 1}</span> ${node.type === "boss" ? "BOSS" : NODE_NAMES[node.type]} → ${routePayoffLabel(node)}</span>`).join('<span class="route-arrow">›</span>');
+  const routeStrip = route.length
+    ? `<div class="route-strip"><span class="route-strip-label">Planned route:</span> ${routeChips}</div>`
+    : "";
   return `<div class="screen map-screen">
     ${hudHtml(state)}
     <h2 class="screen-title map-title">Choose your path through the orchard</h2>
-    <p class="screen-subtitle map-subtitle">Glowing nodes can be entered. Climb to the boss at the top.</p>
+    <p class="screen-subtitle map-subtitle">Gold route = planned road to the boss. Glowing nodes can be entered now.</p>
     <div class="map-wrap">
       <svg class="map-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><defs><marker id="mapArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f2c96b"/></marker></defs>${bands}${lines}${nodes}</svg>
     </div>
+    ${routeStrip}
     <div class="map-legend">${legend}</div>
   </div>`;
 }

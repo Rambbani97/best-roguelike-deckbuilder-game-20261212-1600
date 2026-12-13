@@ -24,6 +24,7 @@ function contactShadow(cx, cy, rx) {
 const BODY_CENTER = {
   apple: [75, 92], pumpkin: [75, 96], sprinkler: [75, 102], vine: [72, 96],
   can: [74, 100], berry: [75, 98], bramble: [75, 98], reaper: [74, 100], engine: [75, 104],
+  beetle: [75, 96], shroom: [75, 100], owl: [75, 92],
 };
 function statusOverlaySvg(enemy) {
   const def = ENEMY_DEFS[enemy.defId];
@@ -166,10 +167,71 @@ export function enemySvg(enemy, size) {
       <circle cx="74" cy="94" r="5" fill="${accent}"/>
       <rect x="56" y="116" width="36" height="7" rx="3.5" fill="#3d2f57"/>
       <circle cx="54" cy="76" r="3" fill="#f2c96b"/><circle cx="94" cy="76" r="3" fill="#f2c96b"/>`;
+  } else if (def.shape === "beetle") {
+    inner = `${contactShadow(75, 138, 50)}
+      <path d="M34 104 L16 122 M40 118 L26 136 M116 104 L134 122 M110 118 L124 136 M36 84 L18 78 M114 84 L132 78" stroke="#2c3842" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="75" cy="94" rx="52" ry="44" fill="${body}"/>
+      <ellipse cx="75" cy="94" rx="52" ry="44" fill="none" stroke="#2c3842" stroke-width="4"/>
+      <path d="M75 52 L75 136" stroke="#2c3842" stroke-width="4"/>
+      <path d="M40 72 Q75 60 110 72 M38 112 Q75 100 112 112" stroke="#2c3842" stroke-width="4" fill="none"/>
+      <path d="M34 82 A48 40 0 0 1 58 56" stroke="rgba(255,255,255,0.4)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      ${gearRing(75, 94, 22, 10, "#c9973f", 9)}
+      <circle cx="75" cy="94" r="11" fill="#f2c96b"/>
+      <circle cx="75" cy="94" r="5" fill="#8a6a13"/>
+      <circle cx="52" cy="62" r="4" fill="#c9973f"/><circle cx="98" cy="62" r="4" fill="#c9973f"/><circle cx="48" cy="124" r="4" fill="#c9973f"/><circle cx="102" cy="124" r="4" fill="#c9973f"/>
+      <path d="M58 44 Q50 28 36 24 M92 44 Q100 28 114 24" stroke="#2c3842" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="34" cy="23" r="4.5" fill="#e0543e"/><circle cx="116" cy="23" r="4.5" fill="#e0543e"/>
+      <circle cx="63" cy="48" r="6" fill="#f2c96b"/><circle cx="87" cy="48" r="6" fill="#f2c96b"/>
+      <circle cx="63" cy="48" r="2.8" fill="#241a12"/><circle cx="87" cy="48" r="2.8" fill="#241a12"/>
+      <path d="M56 38 L68 43 M94 38 L82 43" stroke="#241a12" stroke-width="4" stroke-linecap="round"/>
+      <path d="M60 128 L68 122 L75 128 L82 122 L90 128" stroke="#f7ecd2" stroke-width="4" fill="none" stroke-linejoin="round"/>`;
+  } else if (def.shape === "shroom") {
+    inner = `${contactShadow(75, 138, 46)}
+      <circle cx="34" cy="40" r="4" fill="rgba(247,236,210,0.75)"/><circle cx="118" cy="34" r="3.5" fill="rgba(247,236,210,0.75)"/><circle cx="104" cy="56" r="2.8" fill="rgba(247,236,210,0.7)"/><circle cx="44" cy="58" r="2.8" fill="rgba(247,236,210,0.7)"/>
+      <path d="M56 136 L60 88 L90 88 L94 136 Z" fill="#e8dcc0"/>
+      <path d="M56 136 L60 88 L90 88 L94 136 Z" fill="none" stroke="#8a7a52" stroke-width="3.5"/>
+      <path d="M75 92 L75 132 M64 96 Q66 112 64 128 M86 96 Q84 112 86 128" stroke="#c9b98a" stroke-width="3.5" fill="none"/>
+      <path d="M22 88 Q26 40 75 36 Q124 40 128 88 Q75 100 22 88 Z" fill="${body}"/>
+      <path d="M22 88 Q26 40 75 36 Q124 40 128 88 Q75 100 22 88 Z" fill="none" stroke="#7e2f4e" stroke-width="4"/>
+      <path d="M30 82 A48 46 0 0 1 58 46" stroke="rgba(255,255,255,0.4)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="50" cy="62" r="8" fill="${accent}" opacity="0.9"/><circle cx="96" cy="56" r="6.5" fill="${accent}" opacity="0.9"/><circle cx="76" cy="74" r="5" fill="${accent}" opacity="0.85"/><circle cx="112" cy="74" r="4.5" fill="${accent}" opacity="0.85"/>
+      ${gearRing(75, 48, 10, 8, "#c9973f", 6)}
+      <circle cx="75" cy="48" r="3.5" fill="#8a6a13"/>
+      ${angryEyes(75, 106, 12)}
+      <path d="M63 124 L70 118 L75 124 L80 118 L87 124" stroke="#241a12" stroke-width="4" fill="none" stroke-linejoin="round"/>
+      <path d="M58 128 Q46 132 42 140 M92 128 Q104 132 108 140" stroke="#8a7a52" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  } else if (def.shape === "owl") {
+    inner = `${contactShadow(75, 138, 46)}
+      <path d="M32 78 Q10 92 14 118 Q28 104 38 104 Z" fill="#6e5226"/>
+      <path d="M118 78 Q140 92 136 118 Q122 104 112 104 Z" fill="#6e5226"/>
+      <path d="M24 100 Q32 94 38 96 M126 100 Q118 94 112 96" stroke="#4a3612" stroke-width="3.5" fill="none"/>
+      <ellipse cx="75" cy="92" rx="44" ry="48" fill="${body}"/>
+      <ellipse cx="75" cy="92" rx="44" ry="48" fill="none" stroke="#4a3612" stroke-width="4"/>
+      <ellipse cx="75" cy="104" rx="28" ry="30" fill="#e8dcc0"/>
+      <path d="M52 96 Q75 88 98 96 M54 112 Q75 104 96 112 M60 126 Q75 120 90 126" stroke="#b09a68" stroke-width="3.5" fill="none"/>
+      <path d="M38 52 L48 30 L58 46 M112 52 L102 30 L92 46" stroke="#4a3612" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="58" cy="66" r="14" fill="#f7ecd2"/>
+      <circle cx="92" cy="66" r="14" fill="#f7ecd2"/>
+      <circle cx="58" cy="66" r="14" fill="none" stroke="#c9973f" stroke-width="3.5"/>
+      <circle cx="92" cy="66" r="14" fill="none" stroke="#c9973f" stroke-width="3.5"/>
+      <circle cx="58" cy="66" r="6" fill="#e0543e"/><circle cx="92" cy="66" r="6" fill="#e0543e"/>
+      <circle cx="58" cy="66" r="2.6" fill="#241a12"/><circle cx="92" cy="66" r="2.6" fill="#241a12"/>
+      <path d="M44 52 L68 60 M106 52 L82 60" stroke="#241a12" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M68 80 L82 80 L75 90 Z" fill="#e8a81c"/>
+      ${gearRing(75, 116, 11, 9, "#c9973f", 6)}
+      <circle cx="75" cy="116" r="4" fill="#8a6a13"/>
+      <path d="M62 138 L58 146 M75 140 L75 148 M88 138 L92 146" stroke="#e8a81c" stroke-width="4.5" stroke-linecap="round"/>`;
   } else {
     // The Heartwood Engine — giant mechanical tree with a glowing core.
+    // Phase II: the core cracks open, glows red, and the gear petals flare.
+    const phase2 = enemy.phase === 2;
+    const coreGlow = phase2 ? "rgba(224,84,62,0.30)" : "rgba(143,217,94,0.10)";
+    const coreFill = phase2 ? "#ff6b57" : "#8fd95e";
+    const coreInner = phase2 ? "#ffe3c2" : "#eaffd8";
+    const eyeFill = phase2 ? "#ff6b57" : "#f2c96b";
     inner = `${contactShadow(75, 141, 60)}
-      <circle cx="75" cy="76" r="66" fill="rgba(143,217,94,0.10)"/>
+      <circle cx="75" cy="76" r="66" fill="${coreGlow}"/>
+      ${phase2 ? `<circle cx="75" cy="102" r="38" fill="rgba(224,84,62,0.30)"/><path d="M75 70 L64 90 L78 102 L66 122 M78 102 L94 114 M64 90 L48 98 M75 70 L86 84" stroke="#ff6b57" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 30 L12 12 M122 30 L138 12 M75 14 L75 -2 M48 32 L34 14 M102 32 L116 14" stroke="#ff6b57" stroke-width="4.5" stroke-linecap="round"/><path d="M40 128 L30 142 M110 128 L120 142" stroke="#e0543e" stroke-width="4" stroke-linecap="round"/>` : ""}
       <path d="M54 132 Q42 144 26 144 M96 132 Q108 144 124 144 M62 136 Q58 144 48 146 M88 136 Q92 144 102 146" stroke="#4a2c14" stroke-width="8" fill="none" stroke-linecap="round"/>
       <path d="M56 136 L62 62 L88 62 L94 136 Z" fill="${body}"/>
       <path d="M56 136 L62 62 L88 62 L94 136 Z" fill="none" stroke="#4a2c14" stroke-width="4"/>
@@ -187,12 +249,13 @@ export function enemySvg(enemy, size) {
       <circle cx="26" cy="28" r="4" fill="#c9973f"/><circle cx="124" cy="28" r="4" fill="#c9973f"/><circle cx="75" cy="18" r="5" fill="#c9973f"/>
       <circle cx="50" cy="30" r="3" fill="#c9973f"/><circle cx="100" cy="30" r="3" fill="#c9973f"/>
       <path d="M75 84 L75 74 M62 90 L55 84 M88 90 L95 84 M60 104 L51 104 M90 104 L99 104" stroke="rgba(234,255,216,0.7)" stroke-width="3" stroke-linecap="round"/>
-      ${gearRing(75, 104, 19, 10, "#c9973f", 9)}
-      <circle cx="75" cy="104" r="12" fill="#8fd95e"/>
-      <circle cx="75" cy="104" r="12" fill="none" stroke="#2e5d22" stroke-width="3"/>
-      <circle cx="75" cy="104" r="6" fill="#eaffd8"/>
+      ${gearRing(75, 102, phase2 ? 27 : 19, 10, phase2 ? "#e0543e" : "#c9973f", 9)}
+      <circle cx="75" cy="102" r="${phase2 ? 16 : 12}" fill="${coreFill}"/>
+      <circle cx="75" cy="102" r="${phase2 ? 16 : 12}" fill="none" stroke="${phase2 ? "#8a2013" : "#2e5d22"}" stroke-width="3"/>
+      <circle cx="75" cy="102" r="${phase2 ? 8 : 6}" fill="${coreInner}"/>
       <circle cx="71" cy="100" r="2.5" fill="#fff"/>
-      <circle cx="65" cy="84" r="5" fill="#f2c96b"/><circle cx="85" cy="84" r="5" fill="#f2c96b"/>
+      ${phase2 ? `<path d="M68 96 L74 104 L69 112 M82 98 L77 105 L83 111" stroke="#8a2013" stroke-width="2.8" fill="none" stroke-linecap="round"/>` : ""}
+      <circle cx="65" cy="84" r="5" fill="${eyeFill}"/><circle cx="85" cy="84" r="5" fill="${eyeFill}"/>
       <circle cx="65" cy="84" r="2" fill="#241a12"/><circle cx="85" cy="84" r="2" fill="#241a12"/>
       <path d="M56 76 L70 81 M94 76 L80 81" stroke="#241a12" stroke-width="4.5" stroke-linecap="round"/>
       <path d="M63 126 L87 126 M68 122 L68 130 M75 122 L75 130 M82 122 L82 130" stroke="#241a12" stroke-width="3.5" stroke-linecap="round"/>
@@ -296,12 +359,30 @@ export function arenaBackdropSvg() {
     <ellipse cx="185" cy="242" rx="140" ry="12" fill="rgba(0,0,0,0.22)"/>
     <ellipse cx="720" cy="242" rx="235" ry="13" fill="rgba(0,0,0,0.22)"/>
     <path d="M56 226 L63 208 M76 226 L81 210 M96 226 L100 212 M1146 226 L1153 208 M1166 226 L1171 210 M636 226 L643 210 M660 226 L665 212 M352 226 L358 212" stroke="#8fd95e" stroke-width="4" stroke-linecap="round"/>
+    <path d="M150 226 L157 210 M470 226 L476 211 M820 226 L827 209 M1080 226 L1086 212" stroke="#8fd95e" stroke-width="3.5" stroke-linecap="round"/>
+    <ellipse cx="185" cy="238" rx="118" ry="13" fill="rgba(90,125,51,0.55)"/>
+    <ellipse cx="720" cy="238" rx="205" ry="14" fill="rgba(90,125,51,0.5)"/>
+    <ellipse cx="185" cy="240" rx="118" ry="13" fill="none" stroke="rgba(201,151,63,0.4)" stroke-width="2.5"/>
+    <ellipse cx="720" cy="240" rx="205" ry="14" fill="none" stroke="rgba(201,151,63,0.35)" stroke-width="2.5"/>
     ${gearRing(340, 308, 16, 9, "rgba(201,151,63,0.5)", 8)}
     ${gearRing(905, 324, 12, 8, "rgba(201,151,63,0.4)", 7)}
     ${gearRing(560, 336, 9, 8, "rgba(201,151,63,0.32)", 6)}
     <circle cx="340" cy="308" r="4" fill="rgba(201,151,63,0.5)"/>
     <ellipse cx="238" cy="300" rx="12" ry="5" fill="rgba(138,155,168,0.35)"/>
     <ellipse cx="1020" cy="292" rx="10" ry="4.5" fill="rgba(138,155,168,0.3)"/>
+    <path d="M18 0 Q26 44 16 84 Q30 62 44 66 Q28 96 34 128" stroke="rgba(16,26,8,0.8)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M1222 0 Q1214 44 1224 84 Q1210 62 1196 66 Q1212 96 1206 128" stroke="rgba(16,26,8,0.8)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="30" cy="72" rx="10" ry="5" fill="rgba(16,26,8,0.75)" transform="rotate(-24 30 72)"/>
+    <ellipse cx="1210" cy="72" rx="10" ry="5" fill="rgba(16,26,8,0.75)" transform="rotate(24 1210 72)"/>
+    <ellipse cx="40" cy="116" rx="9" ry="4.5" fill="rgba(16,26,8,0.7)" transform="rotate(18 40 116)"/>
+    <ellipse cx="1200" cy="116" rx="9" ry="4.5" fill="rgba(16,26,8,0.7)" transform="rotate(-18 1200 116)"/>
+    ${gearRing(64, 330, 24, 10, "rgba(12,8,3,0.65)", 11)}
+    ${gearRing(1180, 330, 24, 10, "rgba(12,8,3,0.65)", 11)}
+    <circle cx="64" cy="330" r="6" fill="rgba(12,8,3,0.65)"/>
+    <circle cx="1180" cy="330" r="6" fill="rgba(12,8,3,0.65)"/>
+    <circle cx="420" cy="84" r="2.6" fill="#ffe9a8" opacity="0.6"/>
+    <circle cx="690" cy="118" r="2.4" fill="#ffe9a8" opacity="0.55"/>
+    <circle cx="980" cy="86" r="2.6" fill="#ffe9a8" opacity="0.6"/>
     <rect x="0" y="0" width="1240" height="360" fill="url(#vigG)"/>
   </svg>`;
 }
@@ -379,6 +460,12 @@ export function cardArtSvg(cardId) {
     heartwood_saw: `<ellipse cx="36" cy="60" rx="22" ry="14" fill="#a9713f"/><ellipse cx="36" cy="60" rx="14" ry="8.5" fill="none" stroke="#5d3a16" stroke-width="2.5"/><ellipse cx="36" cy="60" rx="6.5" ry="3.8" fill="none" stroke="#5d3a16" stroke-width="2"/><path d="M44 46 L96 18 L102 30 L52 58 Z" fill="#d8dee6"/><path d="M44 46 L96 18 L102 30 L52 58 Z" fill="none" stroke="#8a9ba8" stroke-width="2.5"/><path d="M52 58 L60 50 L66 56 L74 46 L80 52 L88 42 L94 48 L102 30" stroke="#5d6b78" stroke-width="3.5" fill="none" stroke-linejoin="round"/><path d="M56 50 L92 30" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/><rect x="94" y="10" width="17" height="13" rx="4" fill="#7a5230" transform="rotate(-24 102 16)"/><path d="M50 38 Q62 28 76 26 M56 44 Q68 36 80 34" stroke="rgba(36,26,18,0.5)" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="48" cy="66" r="2.6" fill="#e8b73a"/><circle cx="58" cy="70" r="2.2" fill="#e8b73a"/><circle cx="42" cy="72" r="2" fill="#c9973f"/>`,
     pollen_storm: `<ellipse cx="60" cy="74" rx="30" ry="5" fill="rgba(122,82,19,0.45)"/><path d="M26 16 Q60 6 94 16 Q88 27 60 27 Q32 27 26 16 Z" fill="#f2c96b"/><path d="M32 27 Q60 20 88 27 Q82 37 60 37 Q38 37 32 27 Z" fill="#e8a81c"/><path d="M40 37 Q60 32 80 37 Q75 46 60 46 Q45 46 40 37 Z" fill="#f2c96b"/><path d="M47 46 Q60 42 73 46 Q69 54 60 54 Q51 54 47 46 Z" fill="#e8a81c"/><path d="M53 54 Q60 51 67 54 Q64 66 60 74 Q56 66 53 54 Z" fill="#c97f16"/><path d="M30 20 Q60 12 90 20 M38 32 Q60 26 82 32 M48 42 Q60 38 72 42" stroke="#8a5a13" stroke-width="2.5" fill="none"/><circle cx="22" cy="30" r="4" fill="#ffe9a8"/><circle cx="100" cy="26" r="4" fill="#ffe9a8"/><circle cx="28" cy="52" r="3.5" fill="#f2c96b"/><circle cx="94" cy="50" r="3.5" fill="#f2c96b"/><circle cx="40" cy="66" r="3" fill="#ffe9a8"/><circle cx="84" cy="64" r="3" fill="#ffe9a8"/><ellipse cx="18" cy="44" rx="7" ry="3.4" fill="#5fae3f" transform="rotate(-24 18 44)"/><ellipse cx="104" cy="40" rx="7" ry="3.4" fill="#5fae3f" transform="rotate(20 104 40)"/>`,
     deep_roots: `<path d="M60 46 L60 28 M60 33 Q44 26 38 17 M60 33 Q76 26 82 17 M60 28 L60 16" stroke="#4a2c14" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="38" cy="18" r="7" fill="#5fae3f"/><circle cx="82" cy="18" r="7" fill="#5fae3f"/><circle cx="60" cy="16" r="7" fill="#8fd95e"/><path d="M60 46 Q48 58 38 62 M60 46 Q60 62 54 74 M60 46 Q72 58 82 62 M60 46 Q66 62 70 72" stroke="#7a5230" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M28 46 L92 46" stroke="#5d3a16" stroke-width="3" stroke-dasharray="5 5"/>`,
+    vine_lash: `<path d="M26 70 Q44 30 78 22 Q96 18 100 30" stroke="#2e5d22" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M26 70 Q44 30 78 22" stroke="#5fae3f" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="2 8"/><path d="M52 42 L42 28 M70 30 L64 15 M88 24 L86 10" stroke="#2e5d22" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="40" cy="58" rx="10" ry="5" fill="#5fae3f" transform="rotate(-22 40 58)"/><ellipse cx="82" cy="38" rx="9" ry="4.5" fill="#5fae3f" transform="rotate(18 82 38)"/><path d="M94 44 L106 38 M92 56 L104 54" stroke="${ink}" stroke-width="3.5" stroke-linecap="round"/>`,
+    mulch_shield: `<path d="M60 12 L86 22 L86 44 Q86 64 60 74 Q34 64 34 44 L34 22 Z" fill="#5d3a16"/><path d="M60 12 L86 22 L86 44 Q86 64 60 74 Q34 64 34 44 L34 22 Z" fill="none" stroke="#3a2410" stroke-width="3.5"/><ellipse cx="50" cy="34" rx="7" ry="4" fill="#a9713f" transform="rotate(-18 50 34)"/><ellipse cx="70" cy="50" rx="8" ry="4.5" fill="#a9713f" transform="rotate(14 70 50)"/><ellipse cx="52" cy="58" rx="6" ry="3.5" fill="#8a5a2e"/><path d="M60 38 L60 26" stroke="#2e5d22" stroke-width="4.5" stroke-linecap="round"/><path d="M60 30 Q50 28 48 20 Q58 22 60 30 M60 27 Q69 24 70 17 Q61 20 60 27" fill="#5fae3f"/>`,
+    gear_grinder: `<circle cx="46" cy="42" r="21" fill="none" stroke="#8a9ba8" stroke-width="10" stroke-dasharray="8 6"/><circle cx="46" cy="42" r="9" fill="#c9973f"/><circle cx="46" cy="42" r="4" fill="#5d4a22"/><circle cx="78" cy="46" r="16" fill="none" stroke="#6b7d8c" stroke-width="8" stroke-dasharray="6.5 5"/><circle cx="78" cy="46" r="6.5" fill="#c9973f"/><path d="M40 66 Q60 74 82 64" stroke="#c96a2e" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="52" cy="70" r="3" fill="#c96a2e"/><circle cx="72" cy="68" r="2.6" fill="#a8541e"/><path d="M60 30 L66 22 M64 36 L72 30" stroke="#f2c96b" stroke-width="3.5" stroke-linecap="round"/>`,
+    bramble_snare: `<path d="M30 68 Q60 54 90 68" stroke="#2e5d22" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M38 62 L30 46 M56 56 L52 38 M74 56 L78 38 M86 62 L94 48" stroke="#2e5d22" stroke-width="6" stroke-linecap="round"/><ellipse cx="60" cy="52" rx="26" ry="12" fill="none" stroke="#7a5230" stroke-width="5"/><path d="M60 40 L60 26" stroke="#7a5230" stroke-width="4.5" stroke-linecap="round"/><circle cx="60" cy="22" r="5" fill="#c9973f"/><circle cx="42" cy="50" r="3.5" fill="#c94f42"/><circle cx="78" cy="50" r="3.5" fill="#c94f42"/>`,
+    orchard_wrath: `<circle cx="60" cy="46" r="27" fill="#c94f42"/><circle cx="60" cy="46" r="27" fill="none" stroke="#7e2418" stroke-width="3.5"/><circle cx="60" cy="46" r="18" fill="none" stroke="#8a9ba8" stroke-width="7" stroke-dasharray="6 5"/><circle cx="60" cy="46" r="9" fill="#a33a2c"/><path d="M60 19 Q66 8 78 8" stroke="#4a2c14" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M34 66 Q26 48 38 38 M86 66 Q94 48 82 38 M60 76 Q50 66 54 58 M60 76 Q70 66 66 58" stroke="#e8742a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M40 70 Q34 58 42 52 M80 70 Q86 58 78 52" stroke="#f2c96b" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="52" cy="42" r="3.2" fill="#241a12"/><circle cx="68" cy="42" r="3.2" fill="#241a12"/><path d="M50 54 L57 49 L60 54 L63 49 L70 54" stroke="#241a12" stroke-width="3.5" fill="none" stroke-linejoin="round"/>`,
+    second_spring: `<path d="M34 70 Q60 60 86 70 L82 78 L38 78 Z" fill="#5d6b78"/><path d="M60 68 Q48 52 60 40 Q72 52 60 68 Z" fill="#7fd4f2"/><path d="M60 40 Q56 28 46 24 M60 40 Q64 26 76 22" stroke="#2e5d22" stroke-width="4.5" fill="none" stroke-linecap="round"/><ellipse cx="44" cy="22" rx="9" ry="4.5" fill="#5fae3f" transform="rotate(-22 44 22)"/><ellipse cx="78" cy="20" rx="9" ry="4.5" fill="#5fae3f" transform="rotate(20 78 20)"/><path d="M42 58 Q48 62 54 58 M66 58 Q72 62 78 58" stroke="#bfe8f5" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="36" cy="42" r="3" fill="#7fd4f2"/><circle cx="86" cy="40" r="3" fill="#7fd4f2"/>`,
   };
   return artWrap(kind, arts[cardId] || arts.pruning_shear);
 }
@@ -425,6 +512,7 @@ export function synergyTag(def) {
   if (!def) return "Utility";
   if (def.perRust || def.rust) return "Rust synergy";
   if (def.kind === "power") return "Engine";
+  if ((def.hits || 1) >= 3) return "Multi-hit";
   if ((def.damage || 0) >= 14) return "Burst";
   if (def.cracked) return "Setup";
   if (def.draw || def.sap) return "Tempo";
@@ -478,10 +566,13 @@ export function previewFor(state, enemy) {
   return { text, total, hpDmg, lethal, statusOnly: false };
 }
 function powerEffectLabel(power) {
-  if (power.powerId === "sunlamp") return "attacks +" + power.amount;
-  if (power.powerId === "greenhouse") return "+" + power.amount + " Bark each turn";
-  if (power.powerId === "deeproots") return "heal " + power.amount + " HP each turn";
+  if (power.powerId === "sunlamp") return "+" + power.amount + " dmg";
+  if (power.powerId === "greenhouse") return "+" + power.amount + " Bark/turn";
+  if (power.powerId === "deeproots") return "heal " + power.amount + "/turn";
   return "active";
+}
+function impactBurstSvg() {
+  return `<svg class="impact-burst" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="86" fill="rgba(242,201,107,0.20)"/><path d="M110 14 L122 62 L168 30 L140 74 L196 70 L152 98 L204 124 L152 122 L182 168 L138 140 L132 196 L110 146 L88 196 L82 140 L38 168 L68 122 L16 124 L68 98 L24 70 L80 74 L52 30 L98 62 Z" fill="rgba(255,233,168,0.48)"/><path d="M58 168 L168 52" stroke="rgba(255,255,255,0.9)" stroke-width="8" stroke-linecap="round"/><path d="M70 178 L180 62" stroke="rgba(255,107,87,0.85)" stroke-width="5" stroke-linecap="round"/><circle cx="44" cy="60" r="4.5" fill="#ffe9a8"/><circle cx="182" cy="150" r="5" fill="#ffe9a8"/><circle cx="160" cy="34" r="4" fill="#fff"/><circle cx="34" cy="140" r="4" fill="#fff"/></svg>`;
 }
 export function cardHtml(state, instance, handIndex, options) {
   const opts = options || {};
@@ -498,14 +589,15 @@ export function cardHtml(state, instance, handIndex, options) {
   return `<div class="${classes}"${dataAttrs} style="--rarity:${rarityColor};--rarity-tint:${rarityTint}">
     <div class="card-top"><span class="card-cost">${cost}</span><span class="card-name">${escapeHtml(cardDisplayName(instance))}</span></div>
     <div class="card-art">${cardArtSvg(instance.cardId)}</div>
-    <div class="card-kind">${kindLabel} · ${def.rarity}</div>
-    <div class="card-tag-row"><span class="card-tag">${synergyTag(def)}</span></div>
+    <div class="card-meta">${kindLabel} · ${def.rarity} · <span class="card-tag">${synergyTag(def).replace(" synergy", "")}</span></div>
     <div class="card-text">${escapeHtml(stats.text)}</div>
     ${handIndex >= 0 && !opts.hideHotkey ? `<div class="card-hotkey">${handIndex + 1}</div>` : ""}
   </div>`;
 }
 export function combatHtml(state) {
   const combat = state.combat;
+  const bossEnemy = combat.enemies.find((e) => e.defId === "heartwood_engine" && e.alive);
+  const bossPhase2 = !!(bossEnemy && bossEnemy.phase === 2);
   const enemiesHtml = combat.enemies.map((enemy) => {
     const intent = intentDisplay(enemy.intent);
     const hpPercent = Math.max(0, (enemy.hp / enemy.maxHp) * 100);
@@ -521,24 +613,31 @@ export function combatHtml(state) {
     const chip = preview
       ? `<div class="preview-chip${preview.lethal ? " preview-lethal" : ""}${preview.statusOnly ? " preview-status" : ""}">→ ${escapeHtml(preview.text)}</div>`
       : "";
+    const phaseTick = isBoss ? `<span class="phase-tick" title="Phase II at half HP"></span>` : "";
+    const phaseChip = isBoss && enemy.phase === 2 ? `<span class="phase-chip">PHASE II</span>` : "";
     return `<div class="enemy${flashClass}${deadClass}${isTargeted ? " enemy-targeted" : ""}${isBoss ? " enemy-boss" : ""}${preview && preview.lethal ? " enemy-lethal" : ""}" data-action="target-enemy" data-uid="${enemy.uid}">
       ${enemy.alive ? `<div class="intent-badge ${intentClass}">${intentIconSvg(enemy.intent ? enemy.intent.kind : "attack")}<span class="intent-text">${escapeHtml(intent.text)}</span><span class="intent-sub">${escapeHtml(intent.sub)}</span></div>` : `<div class="intent-badge intent-dead"><span class="intent-text">PRUNED</span></div>`}
-      <div class="enemy-art">${enemySvg(enemy, isBoss ? 176 : 168)}${chip}</div>
-      <div class="enemy-name${preview ? " enemy-name-preview" : ""}">${escapeHtml(enemy.name)}</div>
-      <div class="enemy-hp-bar"><span class="enemy-hp-fill" style="width:${hpPercent}%"></span>${ghost}<span class="enemy-hp-text">${enemy.hp}/${enemy.maxHp}</span></div>
-      ${statusBadgesHtml(enemy, false)}
-      ${isTargeted ? `<div class="target-marker">▼ TARGET</div>` : ""}
+      <div class="enemy-art">${isTargeted ? impactBurstSvg() : ""}${enemySvg(enemy, isBoss ? 300 : 232)}${chip}</div>
+      <div class="enemy-plate">
+        <div class="enemy-name">${escapeHtml(enemy.name)}${phaseChip}</div>
+        <div class="enemy-hp-bar"><span class="enemy-hp-fill" style="width:${hpPercent}%"></span>${ghost}${phaseTick}<span class="enemy-hp-text">${enemy.hp}/${enemy.maxHp}</span></div>
+        ${statusBadgesHtml(enemy, false)}
+        ${isTargeted ? `<div class="target-marker">▼ TARGET</div>` : ""}
+      </div>
     </div>`;
   }).join("");
   const handHtml = combat.hand.map((instance, index) => {
     const total = combat.hand.length;
     const mid = (total - 1) / 2;
-    const angle = (index - mid) * 3.2;
-    const lift = Math.abs(index - mid) * 3;
+    const angle = (index - mid) * 1.5;
+    const lift = Math.abs(index - mid) * 2;
     return `<div class="hand-slot" style="transform: rotate(${angle}deg) translateY(${lift}px)">${cardHtml(state, instance, index)}</div>`;
   }).join("");
   const powersHtml = combat.powers.length
-    ? `<div class="powers-row">${combat.powers.map((p) => `<span class="power-badge">✦ ${escapeHtml(p.name)} — ${escapeHtml(powerEffectLabel(p))}</span>`).join("")}</div>`
+    ? `<div class="powers-row">${combat.powers.map((p) => `<span class="power-badge">✦ ${escapeHtml(p.name)} ${escapeHtml(powerEffectLabel(p))}</span>`).join("")}</div>`
+    : "";
+  const phaseBannerHtml = bossPhase2
+    ? `<div class="phase-banner">⚠ PHASE II — THE HEARTWOOD ENGINE CRACKS OPEN ⚠</div>`
     : "";
   const floatersHtml = combat.floaters.map((f) => `<div class="floater floater-${f.kind}" data-target="${f.targetUid}">${escapeHtml(f.text)}</div>`).join("");
   let hint = "Click a card, then click an enemy. Keys 1–5 select, E ends turn, M opens map.";
@@ -556,11 +655,14 @@ export function combatHtml(state) {
     <div class="combat-hint">${escapeHtml(hint)}</div>
     <div class="combat-arena">
       <div class="arena-backdrop">${arenaBackdropSvg()}</div>
+      ${phaseBannerHtml}
       <div class="player-side">
-        <div class="player-art">${playerSvg(168)}</div>
-        <div class="player-name">Gardener-Knight</div>
-        ${statusBadgesHtml(combat, true)}
-        ${powersHtml}
+        <div class="player-art">${playerSvg(238)}</div>
+        <div class="player-plate">
+          <div class="player-name">Gardener-Knight</div>
+          ${statusBadgesHtml(combat, true)}
+          ${powersHtml}
+        </div>
       </div>
       <div class="enemies-side">${enemiesHtml}</div>
       <div class="floaters-layer">${floatersHtml}</div>

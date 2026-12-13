@@ -35,4 +35,5 @@ export const sounds = {
   win() { playTone(523, 0.16, "triangle", 0.1); setTimeout(() => playTone(659, 0.16, "triangle", 0.1), 120); setTimeout(() => playTone(784, 0.24, "triangle", 0.1), 240); },
   lose() { playTone(392, 0.2, "triangle", 0.1, 300); setTimeout(() => playTone(262, 0.3, "triangle", 0.1, 180), 180); },
   reward() { playTone(880, 0.12, "sine", 0.09, 1174); },
+  phaseShift() { playTone(140, 0.3, "sawtooth", 0.14, 60); setTimeout(() => playTone(98, 0.4, "square", 0.12, 49), 140); },
 };

@@ -21,6 +21,9 @@ function enrichRunForShots(state) {
     makeCardInstance("sun_lamp"),
     makeCardInstance("corrode_blade"),
     makeCardInstance("deep_roots"),
+    makeCardInstance("vine_lash"),
+    makeCardInstance("gear_grinder"),
+    makeCardInstance("orchard_wrath"),
   ]);
   state.floorsCleared = 5;
   state.battlesWon = 5;
@@ -58,7 +61,7 @@ export function buildShotState(shotName) {
   if (shotName === "boss") {
     startCombat(state, "boss");
     const combat = state.combat;
-    combat.turn = 5;
+    combat.turn = 7;
     combat.sap = 3;
     combat.maxSap = 3;
     combat.playerBark = 9;
@@ -67,19 +70,27 @@ export function buildShotState(shotName) {
     combat.cardsPlayedThisTurn = 1;
     combat.powers = [{ powerId: "greenhouse", amount: 4, name: "Greenhouse" }, { powerId: "sunlamp", amount: 2, name: "Sun Lamp" }];
     const boss = combat.enemies[0];
-    boss.hp = 96;
+    // Phase II staging: 63/150 HP (42%) with the cracked red core, the
+    // Phase II banner, and the Phase II multi-hit intent 14×2.
+    boss.hp = 63;
+    boss.phase = 2;
+    boss.phase2Triggered = true;
+    boss.patternIndex = 1;
+    boss.bark = 8;
+    boss.fertilized = 2;
     boss.rust = 5;
     boss.cracked = 2;
-    boss.intent = { kind: "attack", amount: 26, label: "Attack 26" };
+    boss.intent = { kind: "attack", amount: 14, hits: 2, label: "Attack 14×2" };
+    combat.phaseBanner = "PHASE II";
     // Burst + Power hand (deliberately different from the cover's Rust combo):
-    // Deep Roots (2, Power) to play, Heartwood Saw (3) selected with a live
-    // 42-damage preview, Sap Surge (0) to fund it, Corrode Blade, Iron Trellis.
+    // Deep Roots (2, Power), Heartwood Saw (3) selected with a live
+    // 42-damage preview, Sap Surge (0) to fund it, Gear Grinder, Mulch Shield.
     combat.hand = [
       makeCardInstance("deep_roots"),
       makeCardInstance("heartwood_saw"),
       makeCardInstance("sap_surge"),
-      makeCardInstance("corrode_blade"),
-      makeCardInstance("iron_trellis"),
+      makeCardInstance("gear_grinder"),
+      makeCardInstance("mulch_shield"),
     ];
     combat.drawPile = state.deck.slice(0, 7);
     combat.discardPile = state.deck.slice(7, 11);
@@ -98,7 +109,7 @@ export function buildShotState(shotName) {
   combat.enemies = [
     createEnemyInstance("gear_apple", state.rng, 3),
     createEnemyInstance("pumpkin_turret", state.rng, 3),
-    createEnemyInstance("vine_snake", state.rng, 3),
+    createEnemyInstance("spore_shroom", state.rng, 3),
   ];
   combat.enemies[0].hp = 24;
   combat.enemies[0].rust = 6;
@@ -107,8 +118,8 @@ export function buildShotState(shotName) {
   combat.enemies[1].hp = 34;
   combat.enemies[1].bark = 6;
   combat.enemies[1].intent = { kind: "charge", label: "Charging…" };
-  combat.enemies[2].hp = 27;
-  combat.enemies[2].intent = { kind: "buff", status: "fertilized", amount: 2, label: "Gain Fertilized" };
+  combat.enemies[2].hp = 26;
+  combat.enemies[2].intent = { kind: "debuff", status: "wilted", amount: 1, label: "Apply Wilted" };
   combat.turn = 4;
   combat.sap = 3;
   combat.maxSap = 3;
@@ -120,7 +131,7 @@ export function buildShotState(shotName) {
   combat.hand = [
     makeCardInstance("sap_surge"),
     makeCardInstance("rust_reaper"),
-    makeCardInstance("cracked_pot"),
+    makeCardInstance("vine_lash"),
     makeCardInstance("pollen_storm"),
     makeCardInstance("heartwood_saw"),
   ];

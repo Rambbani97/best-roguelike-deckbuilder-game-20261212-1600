@@ -55,6 +55,24 @@ export const ENEMY_DEFS = {
       { kind: "attack", amount: 7, label: "Attack 7" },
     ],
   },
+  gear_beetle: {
+    id: "gear_beetle", name: "Gear Beetle", tier: "normal", hpMin: 26, hpMax: 32,
+    shape: "beetle", bodyColor: "#4c5a66", accentColor: "#f2c96b",
+    pattern: [
+      { kind: "attack", amount: 7, label: "Attack 7" },
+      { kind: "defend", amount: 5, label: "Gain 5 Bark" },
+      { kind: "attack", amount: 5, hits: 2, label: "Attack 5×2" },
+    ],
+  },
+  spore_shroom: {
+    id: "spore_shroom", name: "Spore Shroom", tier: "normal", hpMin: 24, hpMax: 30,
+    shape: "shroom", bodyColor: "#c96a8a", accentColor: "#f7ecd2",
+    pattern: [
+      { kind: "debuff", status: "wilted", amount: 1, label: "Apply Wilted" },
+      { kind: "attack", amount: 8, label: "Attack 8" },
+      { kind: "buff", status: "fertilized", amount: 2, label: "Gain Fertilized" },
+    ],
+  },
   bramble_warden: {
     id: "bramble_warden", name: "Bramble Warden", tier: "elite", hpMin: 78, hpMax: 88,
     shape: "bramble", bodyColor: "#3a6b2e", accentColor: "#c94f42",
@@ -76,6 +94,16 @@ export const ENEMY_DEFS = {
       { kind: "attack", amount: 10, label: "Attack 10" },
     ],
   },
+  clockwork_owl: {
+    id: "clockwork_owl", name: "Clockwork Owl", tier: "elite", hpMin: 72, hpMax: 84,
+    shape: "owl", bodyColor: "#8a6a3a", accentColor: "#f2c96b",
+    pattern: [
+      { kind: "charge", label: "Charging…" },
+      { kind: "attack", amount: 20, label: "Attack 20" },
+      { kind: "debuff", status: "cracked", amount: 1, label: "Apply Cracked" },
+      { kind: "attack", amount: 9, hits: 2, label: "Attack 9×2" },
+    ],
+  },
   heartwood_engine: {
     id: "heartwood_engine", name: "The Heartwood Engine", tier: "boss", hpMin: 150, hpMax: 150,
     shape: "engine", bodyColor: "#8a5a2e", accentColor: "#8fd95e",
@@ -87,10 +115,20 @@ export const ENEMY_DEFS = {
       { kind: "summon", summonId: "gear_apple", label: "Summon help" },
       { kind: "attack", amount: 10, hits: 2, label: "Attack 10×2" },
     ],
+    // Phase II (at or below half HP): the cracked core attacks in multi-hits,
+    // buffs itself, and calls help more aggressively.
+    phase2Pattern: [
+      { kind: "attack", amount: 14, hits: 2, label: "Attack 14×2" },
+      { kind: "buff", status: "fertilized", amount: 3, label: "Gain Fertilized" },
+      { kind: "attack", amount: 30, label: "Attack 30" },
+      { kind: "debuff", status: "cracked", amount: 1, label: "Apply Cracked" },
+      { kind: "attack", amount: 12, hits: 3, label: "Attack 12×3" },
+      { kind: "summon", summonId: "gear_beetle", label: "Summon help" },
+    ],
   },
 };
-export const NORMAL_ENEMY_IDS = ["gear_apple", "sprinkler_imp", "pumpkin_turret", "vine_snake", "watering_can", "berry_bomber"];
-export const ELITE_ENEMY_IDS = ["bramble_warden", "harvest_reaper_bot"];
+export const NORMAL_ENEMY_IDS = ["gear_apple", "sprinkler_imp", "pumpkin_turret", "vine_snake", "watering_can", "berry_bomber", "gear_beetle", "spore_shroom"];
+export const ELITE_ENEMY_IDS = ["bramble_warden", "harvest_reaper_bot", "clockwork_owl"];
 let enemySerial = 0;
 export function createEnemyInstance(enemyId, rng, floorNumber) {
   const def = ENEMY_DEFS[enemyId];
@@ -112,11 +150,18 @@ export function createEnemyInstance(enemyId, rng, floorNumber) {
     intent: null,
     alive: true,
     flashTicks: 0,
+    phase: 1,
+    phase2Triggered: false,
   };
 }
-export function advanceIntent(enemy) {
+export function bossPhasePattern(enemy) {
   const def = ENEMY_DEFS[enemy.defId];
-  enemy.intent = def.pattern[enemy.patternIndex % def.pattern.length];
+  if (enemy.phase === 2 && def.phase2Pattern) return def.phase2Pattern;
+  return def.pattern;
+}
+export function advanceIntent(enemy) {
+  const pattern = bossPhasePattern(enemy);
+  enemy.intent = pattern[enemy.patternIndex % pattern.length];
   enemy.patternIndex += 1;
   return enemy.intent;
 }

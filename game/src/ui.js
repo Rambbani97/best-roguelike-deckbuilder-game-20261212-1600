@@ -1,7 +1,8 @@
 // Non-combat screens for Orchard of Iron: title, reward, rest, shop, treasure, event, endings.
 import { GAME_TITLE, GAME_SUBTITLE } from "./config.js";
-import { CARD_BY_ID, RELIC_BY_ID, cardDisplayName, rollRewardCards } from "./cards.js";
-import { hudHtml, cardHtml, playerSvg, relicIconSvg, arenaBackdropSvg, synergyTag } from "./render.js";
+import { CARD_BY_ID, CARD_DEFS, RELIC_BY_ID, RELIC_DEFS, cardDisplayName, rollRewardCards } from "./cards.js";
+import { ENEMY_DEFS } from "./enemies.js";
+import { hudHtml, cardHtml, playerSvg, relicIconSvg, arenaBackdropSvg, synergyTag, cardArtSvg } from "./render.js";
 import { currentFloorNumber } from "./state.js";
 function escapeHtml(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -16,7 +17,8 @@ export function titleHtml(state) {
       <p><strong>How to play:</strong> You are a gardener-knight pruning a mechanical orchard.</p>
       <p>Each turn you draw 5 cards and gain 3 Sap. Click a card, then click an enemy to play it.</p>
       <p>Watch enemy intent badges — they show the next attack. Grow Bark to block, spread Rust, and climb the map.</p>
-      <p>Defeat <strong>The Heartwood Engine</strong> at the top to win the run. Keys: 1–5 cards, E end turn, M map.</p>
+      <p>Defeat <strong>The Heartwood Engine</strong> at the top to win the run — at half HP it cracks into <strong>Phase II</strong>. Keys: 1–5 cards, E end turn, M map.</p>
+      <p>${CARD_DEFS.length} cards · ${Object.keys(ENEMY_DEFS).length} foes · ${RELIC_DEFS.length} relics · a 13-floor branching orchard.</p>
     </div>
     <button class="big-button" data-action="start-run">▶ START RUN</button>
     <p class="title-seed">Seed ${state.seed} · A new seed is used for every new run.</p>
@@ -40,15 +42,39 @@ export function rewardHtml(state) {
     .slice(0, 4)
     .map((tag) => tag + " ×" + tagCounts[tag])
     .join(" · ");
+  // Honest content counts, read straight from the game data.
+  const contentLine = CARD_DEFS.length + " cards · " + Object.keys(ENEMY_DEFS).length + " foes · " + RELIC_DEFS.length + " relics";
+  const rarityCounts = {};
+  for (const instance of state.deck) {
+    const rarity = CARD_BY_ID[instance.cardId].rarity;
+    rarityCounts[rarity] = (rarityCounts[rarity] || 0) + 1;
+  }
+  const rarityLine = ["starter", "common", "uncommon", "rare"]
+    .filter((r) => rarityCounts[r])
+    .map((r) => r + " ×" + rarityCounts[r])
+    .join(" · ");
+  const ownedRelics = state.relics.map((id) => RELIC_BY_ID[id]).filter(Boolean);
+  const relicsOwnedHtml = ownedRelics.length
+    ? ownedRelics.map((r) => `<span class="owned-relic">${relicIconSvg(r.id, 30)} ${escapeHtml(r.name)}</span>`).join("")
+    : '<span class="owned-relic-none">No relics yet — elites and treasure hold them.</span>';
+  const deckStrip = state.deck.map((instance) => {
+    const def = CARD_BY_ID[instance.cardId];
+    return `<span class="deck-tile rarity-tile-${def.rarity}" title="${escapeHtml(cardDisplayName(instance))}">${cardArtSvg(instance.cardId)}<span class="deck-tile-cost">${def.cost}</span></span>`;
+  }).join("");
   return `<div class="screen reward-screen has-backdrop">
     <div class="screen-backdrop">${arenaBackdropSvg()}</div>
     ${hudHtml(state)}
-    <h2 class="screen-title">Victory! Choose a reward</h2>
-    <p class="screen-subtitle">+${reward.seedsGained} Seeds collected. Pick 1 card to add to your deck (${state.deck.length} cards), or skip.</p>
+    <h2 class="screen-title reward-title">Victory! Choose a reward</h2>
+    <p class="screen-subtitle reward-subtitle">+${reward.seedsGained} Seeds collected. Pick 1 card to add to your deck (${state.deck.length} cards), or skip.</p>
     ${synergyLine ? `<p class="deck-synergy">Your deck: ${escapeHtml(synergyLine)}</p>` : ""}
-    ${relic ? `<div class="relic-banner"><span class="relic-banner-icon">${relicIconSvg(relic.id, 44)}</span><span><strong>New relic: ${escapeHtml(relic.name)}</strong> — ${escapeHtml(relic.text)}</span></div>` : ""}
+    ${relic ? `<div class="relic-banner"><span class="relic-banner-icon">${relicIconSvg(relic.id, 40)}</span><span><strong>New relic: ${escapeHtml(relic.name)}</strong> — ${escapeHtml(relic.text)}</span></div>` : ""}
     <div class="reward-cards">${cards}</div>
-    <button class="big-button secondary" data-action="skip-reward">Skip card</button>
+    <div class="deck-strip-panel">
+      <div class="deck-strip-head"><span class="deck-strip-title">Your deck (${state.deck.length})</span><span class="deck-strip-meta">${escapeHtml(rarityLine)}</span><span class="content-counts">${escapeHtml(contentLine)}</span></div>
+      <div class="deck-strip">${deckStrip}</div>
+      <div class="relics-owned"><span class="relics-owned-label">Relics owned:</span> ${relicsOwnedHtml}</div>
+    </div>
+    <button class="big-button secondary reward-skip" data-action="skip-reward">Skip card</button>
   </div>`;
 }
 export function restHtml(state) {

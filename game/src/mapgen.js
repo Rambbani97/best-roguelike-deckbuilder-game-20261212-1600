@@ -26,14 +26,17 @@ export function generateRunMap(rng) {
         else type = "event";
       }
       // Column slots spread nodes across the map width for every row size,
-      // so 2-node rows sit mid-map instead of hugging the edges.
+      // so 2-node rows sit mid-map instead of hugging the edges. Alternate
+      // rows shift sideways a little so nodes in neighbouring rows never
+      // stack directly on top of each other.
       const slots = count === 1 ? [0.5] : count === 2 ? [0.32, 0.68] : count === 3 ? [0.18, 0.5, 0.82] : [0.12, 0.38, 0.62, 0.88];
+      const rowShift = isBossRow ? 0 : (row % 2 === 0 ? -0.032 : 0.032);
       nodes.push({
         id: "r" + row + "c" + col,
         row,
         col,
         type,
-        x: slots[col] + (rng.nextFloat() - 0.5) * 0.03,
+        x: slots[col] + rowShift + (rng.nextFloat() - 0.5) * 0.012,
         y: row / (totalRows - 1),
         next: [],
         visited: false,
@@ -45,15 +48,17 @@ export function generateRunMap(rng) {
   const middle = rows.slice(2, totalRows - 3).flat();
   if (!middle.some((n) => n.type === "shop") && middle.length) rng.pick(middle).type = "shop";
   if (!middle.some((n) => n.type === "treasure") && middle.length) rng.pick(middle).type = "treasure";
-  // Connect each node to 1-2 nodes in the next row (nearest columns).
+  // Connect each node to its nearest node in the next row, plus a second
+  // link only when that node is close by — this keeps the map readable
+  // instead of a crisscross of long diagonals.
   for (let row = 0; row < totalRows - 1; row++) {
     const current = rows[row];
     const nextRow = rows[row + 1];
     for (const node of current) {
       const sorted = nextRow.slice().sort((a, b) => Math.abs(a.x - node.x) - Math.abs(b.x - node.x));
-      const links = rng.chance(0.55) && sorted.length > 1 ? 2 : 1;
-      for (let i = 0; i < links; i++) {
-        if (!node.next.includes(sorted[i].id)) node.next.push(sorted[i].id);
+      if (!node.next.includes(sorted[0].id)) node.next.push(sorted[0].id);
+      if (sorted.length > 1 && Math.abs(sorted[1].x - node.x) <= 0.24 && rng.chance(0.4)) {
+        if (!node.next.includes(sorted[1].id)) node.next.push(sorted[1].id);
       }
     }
     // Ensure every next-row node is reachable from at least one parent.
