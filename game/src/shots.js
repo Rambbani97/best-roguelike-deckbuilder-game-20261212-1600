@@ -15,6 +15,12 @@ function enrichRunForShots(state) {
     makeCardInstance("greenhouse"),
     makeCardInstance("heartwood_saw"),
     makeCardInstance("rust_reaper"),
+    makeCardInstance("sap_surge"),
+    makeCardInstance("cracked_pot"),
+    makeCardInstance("pollen_storm"),
+    makeCardInstance("sun_lamp"),
+    makeCardInstance("corrode_blade"),
+    makeCardInstance("deep_roots"),
   ]);
   state.floorsCleared = 5;
   state.battlesWon = 5;
@@ -52,58 +58,76 @@ export function buildShotState(shotName) {
   if (shotName === "boss") {
     startCombat(state, "boss");
     const combat = state.combat;
-    combat.turn = 4;
+    combat.turn = 5;
     combat.sap = 3;
     combat.maxSap = 3;
     combat.playerBark = 9;
     combat.playerFertilized = 2;
+    combat.firstAttackUsed = true;
+    combat.cardsPlayedThisTurn = 1;
     combat.powers = [{ powerId: "greenhouse", amount: 4, name: "Greenhouse" }, { powerId: "sunlamp", amount: 2, name: "Sun Lamp" }];
     const boss = combat.enemies[0];
     boss.hp = 96;
     boss.rust = 5;
     boss.cracked = 2;
     boss.intent = { kind: "attack", amount: 26, label: "Attack 26" };
+    // Burst + Power hand (deliberately different from the cover's Rust combo):
+    // Deep Roots (2, Power) to play, Heartwood Saw (3) selected with a live
+    // 42-damage preview, Sap Surge (0) to fund it, Corrode Blade, Iron Trellis.
     combat.hand = [
+      makeCardInstance("deep_roots"),
       makeCardInstance("heartwood_saw"),
-      makeCardInstance("rust_reaper"),
+      makeCardInstance("sap_surge"),
+      makeCardInstance("corrode_blade"),
       makeCardInstance("iron_trellis"),
-      makeCardInstance("thorn_volley"),
-      makeCardInstance("sap_tap"),
     ];
     combat.drawPile = state.deck.slice(0, 7);
     combat.discardPile = state.deck.slice(7, 11);
-    combat.floaters = [{ id: "shot-boss", targetUid: boss.uid, text: "-18", kind: "damage", bornAt: Date.now() }];
+    combat.floaters = [{ id: "shot-boss", targetUid: boss.uid, text: "-15", kind: "damage", bornAt: Date.now() }];
     combat.targetedEnemyUid = boss.uid;
+    combat.selectedHandIndex = 1;
     state.currentNodeId = state.map.rows[state.map.rows.length - 1][0].id;
     return state;
   }
-  // Default: combat cover scene with two enemies mid-fight.
+  // Default: combat cover scene — the Rust combo mid-payoff against three
+  // enemies with three different intents. Rust Dust and Bark Plate were just
+  // played (floaters + discard); Rust Reaper is selected on the primed target
+  // and the live preview shows the lethal payoff.
   startCombat(state, "battle");
   const combat = state.combat;
-  combat.enemies = [createEnemyInstance("gear_apple", state.rng, 3), createEnemyInstance("pumpkin_turret", state.rng, 3)];
-  combat.enemies[0].hp = 19;
-  combat.enemies[0].rust = 4;
+  combat.enemies = [
+    createEnemyInstance("gear_apple", state.rng, 3),
+    createEnemyInstance("pumpkin_turret", state.rng, 3),
+    createEnemyInstance("vine_snake", state.rng, 3),
+  ];
+  combat.enemies[0].hp = 24;
+  combat.enemies[0].rust = 6;
+  combat.enemies[0].cracked = 2;
   combat.enemies[0].intent = { kind: "attack", amount: 9, label: "Attack 9" };
-  combat.enemies[1].hp = 31;
+  combat.enemies[1].hp = 34;
   combat.enemies[1].bark = 6;
-  combat.enemies[1].cracked = 2;
   combat.enemies[1].intent = { kind: "charge", label: "Charging…" };
-  combat.turn = 3;
-  combat.sap = 2;
+  combat.enemies[2].hp = 27;
+  combat.enemies[2].intent = { kind: "buff", status: "fertilized", amount: 2, label: "Gain Fertilized" };
+  combat.turn = 4;
+  combat.sap = 3;
   combat.maxSap = 3;
-  combat.playerBark = 7;
+  combat.playerBark = 5;
   combat.playerFertilized = 1;
+  combat.firstAttackUsed = true;
+  combat.cardsPlayedThisTurn = 2;
+  combat.powers = [{ powerId: "sunlamp", amount: 2, name: "Sun Lamp" }];
   combat.hand = [
-    makeCardInstance("pruning_shear"),
-    makeCardInstance("thorn_volley"),
-    makeCardInstance("bark_plate"),
-    makeCardInstance("rust_dust"),
-    makeCardInstance("seed_scatter"),
+    makeCardInstance("sap_surge"),
+    makeCardInstance("rust_reaper"),
+    makeCardInstance("cracked_pot"),
+    makeCardInstance("pollen_storm"),
+    makeCardInstance("heartwood_saw"),
   ];
   combat.drawPile = state.deck.slice(0, 6);
-  combat.discardPile = state.deck.slice(6, 10);
+  combat.discardPile = state.deck.slice(6, 11);
   combat.floaters = [
-    { id: "shot-1", targetUid: combat.enemies[0].uid, text: "-12", kind: "damage", bornAt: Date.now() },
+    { id: "shot-1", targetUid: combat.enemies[0].uid, text: "Rust +4", kind: "status", bornAt: Date.now() },
     { id: "shot-2", targetUid: "player", text: "Bark +5", kind: "block", bornAt: Date.now() },
   ];
   combat.targetedEnemyUid = combat.enemies[0].uid;

@@ -31,10 +31,10 @@ export function mapHtml(state) {
   const map = state.map;
   const reachable = new Set(reachableNodeIds(map, state.currentNodeId));
   const width = 1000;
-  const height = 464;
+  const height = 508;
   const padX = 72;
-  const padTop = 56;
-  const padBottom = 28;
+  const padTop = 54;
+  const padBottom = 12;
   const totalRows = map.totalRows;
   // Row Y positions: extra gap below the boss row so the big boss node never
   // touches the row beneath it; remaining rows share the rest evenly.
@@ -51,6 +51,13 @@ export function mapHtml(state) {
       y: rowY(node.row),
     };
   }
+  // Faint alternating row bands + floor labels down the left edge.
+  let bands = "";
+  for (let row = 0; row < totalRows; row++) {
+    const y = rowY(row);
+    if (row % 2 === 0) bands += `<rect x="8" y="${(y - rowStep / 2).toFixed(1)}" width="${width - 16}" height="${rowStep.toFixed(1)}" class="map-row-band"/>`;
+    bands += `<text class="map-floor-label" x="20" y="${(y + 4).toFixed(1)}">F${row + 1}</text>`;
+  }
   let lines = "";
   for (const row of map.rows) {
     for (const node of row) {
@@ -62,7 +69,8 @@ export function mapHtml(state) {
         const isActivePath = node.id === state.currentNodeId && reachable.has(nextId);
         const isTraveled = node.visited && target.visited;
         const cls = isActivePath ? "map-line-active" : isTraveled ? "map-line-traveled" : "map-line";
-        lines += `<line x1="${from.x.toFixed(1)}" y1="${from.y.toFixed(1)}" x2="${to.x.toFixed(1)}" y2="${to.y.toFixed(1)}" class="${cls}"/>`;
+        const marker = isActivePath ? ` marker-end="url(#mapArrow)"` : "";
+        lines += `<line x1="${from.x.toFixed(1)}" y1="${from.y.toFixed(1)}" x2="${to.x.toFixed(1)}" y2="${to.y.toFixed(1)}" class="${cls}"${marker}/>`;
       }
     }
   }
@@ -73,20 +81,21 @@ export function mapHtml(state) {
       const isCurrent = node.id === state.currentNodeId;
       const isReachable = reachable.has(node.id);
       const classes = ["map-node", "node-" + node.type, isCurrent ? "node-current" : "", isReachable ? "node-reachable" : "", node.visited && !isCurrent ? "node-visited" : ""].join(" ");
-      const radius = node.type === "boss" ? 23 : 14;
+      const radius = node.type === "boss" ? 28 : 18;
       const action = isReachable ? ` data-action="choose-node" data-node="${node.id}"` : "";
-      const glyphScale = node.type === "boss" ? 1.35 : 0.95;
-      const youOnLeft = pos.x > width - 170;
-      const youPill = isCurrent
-        ? `<g class="node-you-pill" transform="translate(${youOnLeft ? -(radius + 34) : radius + 34},0)"><rect x="-26" y="-11" width="52" height="22" rx="11" class="node-you-bg"/><text class="node-you" text-anchor="middle" dy="5">YOU</text></g>`
+      const glyphScale = node.type === "boss" ? 1.85 : 1.45;
+      const youDir = pos.x > width - 150 ? -1 : 1;
+      const youPin = isCurrent
+        ? `<g class="node-you-pill" transform="translate(${youDir * (radius + 40)},0)"><path d="M${-youDir * 33} -6 L${-youDir * 45} 0 L${-youDir * 33} 6 Z" class="node-you-bg"/><rect x="-33" y="-13" width="66" height="26" rx="13" class="node-you-bg"/><text class="node-you" text-anchor="middle" dy="5.5">YOU</text></g>`
         : "";
       nodes += `<g class="${classes}"${action} transform="translate(${pos.x.toFixed(1)},${pos.y.toFixed(1)})">
-        ${isReachable ? `<circle r="${radius + 8}" class="node-glow"/>` : ""}
+        ${isReachable ? `<circle r="${radius + 13}" class="node-glow-outer"/><circle r="${radius + 7}" class="node-glow"/>` : ""}
+        ${node.type === "boss" ? `<circle r="${radius + 7}" class="node-boss-ring"/>` : ""}
         ${isCurrent ? `<circle r="${radius + 5}" class="node-current-ring"/>` : ""}
         <circle r="${radius}" class="node-circle"/>
         <g transform="scale(${glyphScale})">${nodeGlyph(node.type)}</g>
-        ${youPill}
-        ${node.type === "boss" ? `<text class="node-boss-label" text-anchor="middle" dy="-${radius + 12}">THE HEARTWOOD ENGINE</text>` : ""}
+        ${youPin}
+        ${node.type === "boss" ? `<text class="node-boss-label" text-anchor="middle" dy="-${radius + 14}">THE HEARTWOOD ENGINE</text>` : ""}
       </g>`;
     }
   }
@@ -96,7 +105,7 @@ export function mapHtml(state) {
     <h2 class="screen-title map-title">Choose your path through the orchard</h2>
     <p class="screen-subtitle map-subtitle">Glowing nodes can be entered. Climb to the boss at the top.</p>
     <div class="map-wrap">
-      <svg class="map-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">${lines}${nodes}</svg>
+      <svg class="map-svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><defs><marker id="mapArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.2" markerHeight="4.2" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#f2c96b"/></marker></defs>${bands}${lines}${nodes}</svg>
     </div>
     <div class="map-legend">${legend}</div>
   </div>`;

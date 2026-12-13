@@ -1,7 +1,7 @@
 // Non-combat screens for Orchard of Iron: title, reward, rest, shop, treasure, event, endings.
 import { GAME_TITLE, GAME_SUBTITLE } from "./config.js";
 import { CARD_BY_ID, RELIC_BY_ID, cardDisplayName, rollRewardCards } from "./cards.js";
-import { hudHtml, cardHtml, playerSvg, relicIconSvg, arenaBackdropSvg } from "./render.js";
+import { hudHtml, cardHtml, playerSvg, relicIconSvg, arenaBackdropSvg, synergyTag } from "./render.js";
 import { currentFloorNumber } from "./state.js";
 function escapeHtml(text) {
   return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -27,11 +27,25 @@ export function rewardHtml(state) {
   if (!reward) return `<div class="screen"><p>No reward pending.</p></div>`;
   const cards = reward.cards.map((instance, index) => cardHtml(state, instance, index, { large: true, dataAction: "take-reward", hideHotkey: true, affordable: true })).join("");
   const relic = reward.relicId ? RELIC_BY_ID[reward.relicId] : null;
+  // Honest deck-synergy summary counted from the player's actual deck, so the
+  // reward choice reads as deckbuilding rather than three isolated cards.
+  const tagCounts = {};
+  for (const instance of state.deck) {
+    const tag = synergyTag(CARD_BY_ID[instance.cardId]);
+    tagCounts[tag] = (tagCounts[tag] || 0) + 1;
+  }
+  const synergyLine = Object.keys(tagCounts)
+    .filter((tag) => tag !== "Utility")
+    .sort((a, b) => tagCounts[b] - tagCounts[a])
+    .slice(0, 4)
+    .map((tag) => tag + " ×" + tagCounts[tag])
+    .join(" · ");
   return `<div class="screen reward-screen has-backdrop">
     <div class="screen-backdrop">${arenaBackdropSvg()}</div>
     ${hudHtml(state)}
     <h2 class="screen-title">Victory! Choose a reward</h2>
     <p class="screen-subtitle">+${reward.seedsGained} Seeds collected. Pick 1 card to add to your deck (${state.deck.length} cards), or skip.</p>
+    ${synergyLine ? `<p class="deck-synergy">Your deck: ${escapeHtml(synergyLine)}</p>` : ""}
     ${relic ? `<div class="relic-banner"><span class="relic-banner-icon">${relicIconSvg(relic.id, 44)}</span><span><strong>New relic: ${escapeHtml(relic.name)}</strong> — ${escapeHtml(relic.text)}</span></div>` : ""}
     <div class="reward-cards">${cards}</div>
     <button class="big-button secondary" data-action="skip-reward">Skip card</button>

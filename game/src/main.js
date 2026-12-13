@@ -55,8 +55,10 @@ function positionFloaters() {
     const arenaRect = arena.getBoundingClientRect();
     const stackIndex = seenPerTarget[targetUid] || 0;
     seenPerTarget[targetUid] = stackIndex + 1;
-    // Upper-right of the sprite, clear of the face; stack repeats downward.
-    el.style.left = (aRect.right - arenaRect.left - 58) + "px";
+    // Upper-right of an enemy sprite, clear of the face; player floaters go
+    // to the sprite's left so they never cover the raised shears. Stack
+    // repeats downward.
+    el.style.left = (targetUid === "player" ? aRect.left - arenaRect.left + 12 : aRect.right - arenaRect.left - 58) + "px";
     el.style.top = (aRect.top - arenaRect.top + 10 + stackIndex * 34) + "px";
   });
 }
